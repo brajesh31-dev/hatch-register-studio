@@ -1,0 +1,5 @@
+# Verification
+
+Node24 `npm test` tests every bounded setting: 4 polygons × 13 angle positions × 7 spacings = 364. Independent edge intersections verify 4,304 segments, endpoints, orientation, Euclidean length and total; transaction tests cover normalization, default known geometry, no-op, history cap, undo and reset.
+
+Hosted browser tests use pinned test-only Playwright and existing Chromium at 1280/768/390/320 widths and normal/reduced motion. They check five canonical pages, actual SVG endpoint attributes, unchanged draft before Apply, keyboard range adjustment, touch Apply, selected-line receipt, field change, undo/reset, archive-linked hash preset, custom local404, no page errors, and overflow gate with viewport diagnostics. Browser/Pages have not run at preparation. JavaScript source is readable and CodeQL sets documented CODEQL_EXTRACTOR_JAVASCRIPT_ALLOW_MINIFIED_FILES to true in its scan job; an actual CodeQL run remains required.
