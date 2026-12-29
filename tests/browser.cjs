@@ -30,6 +30,28 @@ async function fit(page,width,motion) {
   });
   assert.equal(f.ok,true,"Viewport "+width+" "+motion+" "+JSON.stringify(f));
 }
+async function paintedLine(page) {
+  const drawing=page.locator("#drawing");
+  const first=page.locator("#hatches line").first();
+  await drawing.waitFor({state:"visible"});
+  await first.waitFor({state:"attached"});
+  const evidence=await first.evaluate(line=>{
+    const svg=line.ownerSVGElement;
+    const box=svg.getBoundingClientRect();
+    const style=getComputedStyle(line);
+    const visible=[];
+    for(let e=line;e;e=e.parentElement) {
+      const s=getComputedStyle(e);
+      visible.push(s.display!=="none"&&s.visibility==="visible"&&Number(s.opacity)>0);
+    }
+    return {width:box.width,height:box.height,length:line.getTotalLength(),
+      stroke:style.stroke,strokeWidth:parseFloat(style.strokeWidth),
+      strokeOpacity:Number(style.strokeOpacity),visible:visible.every(Boolean)};
+  });
+  assert.ok(evidence.width>0&&evidence.height>0&&evidence.length>0&&
+    evidence.stroke!=="none"&&evidence.strokeWidth>0&&evidence.strokeOpacity>0&&
+    evidence.visible,"Unpainted SVG line: "+JSON.stringify(evidence));
+}
 async function journey(browser,url,width,motion) {
   const ctx=await browser.newContext({
     viewport:{width,height:850},hasTouch:width<=390,reducedMotion:motion
@@ -43,7 +65,7 @@ async function journey(browser,url,width,motion) {
   }
   assert.equal((await page.goto(url+"bench.html")).status(),200);
   const l=id=>page.locator("#"+id),read=id=>l(id).textContent();
-  await page.locator("#hatches line").first().waitFor();
+  await paintedLine(page);
   assert.equal(await read("count"),"7");
   assert.equal(await read("total"),"1400.00");
   assert.equal(await read("area"),"24000.00");
@@ -51,6 +73,7 @@ async function journey(browser,url,width,motion) {
   assert.equal(Number(await first.getAttribute("x1")),60);
   assert.equal(Number(await first.getAttribute("y1")),80);
   assert.equal(Number(await first.getAttribute("x2")),260);
+  assert.equal(Number(await first.getAttribute("y2")),80);
   const saved=await l("hatches").innerHTML();
   await l("angle").focus();
   await page.keyboard.press("End");
@@ -63,6 +86,7 @@ async function journey(browser,url,width,motion) {
   assert.equal(await read("applied"),"90° / 32");
   assert.equal(await read("total"),"840.00");
   assert.equal(await read("history"),"1");
+  await paintedLine(page);
   assert.ok(Math.abs(Number(await first.getAttribute("x1"))-256)<1e-7);
   assert.ok(Math.abs(Number(await first.getAttribute("y1"))-80)<1e-7);
   await l("inspect").selectOption({value:"6"});
@@ -73,6 +97,7 @@ async function journey(browser,url,width,motion) {
   assert.equal(await read("count"),"7");
   assert.equal(await read("area"),"20900.00");
   assert.equal(await read("total"),"666.73");
+  await paintedLine(page);
   await l("undo").click();
   assert.equal(await l("shape").inputValue(),"rectangle");
   assert.equal(await read("total"),"840.00");
@@ -84,7 +109,7 @@ async function journey(browser,url,width,motion) {
   await page.goto(url+"archive.html");
   await page.getByRole("link",{name:"Open hexagon ↗"}).click();
   await page.waitForURL("**/bench.html#hexagon");
-  await page.locator('#hatches line').first().waitFor();
+  await paintedLine(page);
   assert.equal(await l("shape").inputValue(),"hexagon");
   await fit(page,width,motion);
   assert.equal((await page.goto(url+"absent")).status(),404);
