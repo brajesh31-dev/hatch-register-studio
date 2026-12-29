@@ -1,0 +1,5 @@
+# Original plate design
+
+The site uses warm ivory paper, indigo engraved lines and red registration accents. Home presents an original geometric cover, archive alternates four detailed field compositions, the workbench displays true computed lines and the method/privacy pages use a quiet marginal-note structure.
+
+The official [Framer Artist Archive listing](https://www.framer.com/marketplace/templates/artist-archive/) supplied only a broad indexed exhibition/archive organization reference. No template code, art, copy, layout, fonts, assets or license were acquired or copied. All five SVG graphics are independent original compositions made from polygon masks, strokes and geometric registration marks. They illustrate fictional studies, not client work. The actual interactive bench is separately implemented using native SVG elements and a pure geometry model.
