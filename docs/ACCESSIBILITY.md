@@ -1,0 +1,3 @@
+# Accessibility
+
+Semantic pages use landmarks, skip navigation, visible focus and descriptive alternatives for the original static illustrations. The bench provides labelled native selectors and ranges, with keyboard and touch apply, undo, reset. Numeric receipts independently expose segment count, area, total length, individual endpoints and selected index; selection does not rely on color alone. Narrow views stack the plot and form without an overflow mask. Reduced-motion mode disables smooth scrolling and animation. No account, drag-only interaction or actual measurement instruction is required.
